@@ -1,65 +1,73 @@
 # RetroAchievements for 3DS Virtual Console
 
-Prototype Luma3DS / CTRPluginFramework plugin that injects into Virtual Console titles (NES, GB/GBC, etc.) to explore memory and prepare for RetroAchievements support.
+Luma3DS / CTRPluginFramework plugin for exploring Virtual Console titles (NES, GB/GBC, etc.) and building toward RetroAchievements support.
 
-**Status:** Functional prototype. Loads, shows Title ID, can dump memory ranges, and checks for a config file. Full RA (rcheevos evaluation + server unlocks) is not yet implemented.
+**Current status:** Research + demo build. It can scan memory, set an emulated RAM base, watch an address, and fire a demo unlock notification. Full RetroAchievements (rcheevos evaluation + real server unlocks) is **not** implemented yet.
 
-## Features (current)
+## What this build does
 
-- Detects and displays the running Title ID on load and via menu
-- Memory dump tool (enter a hex address and view 32 bytes)
-- Config file check (`sd:/_nds/ra_vc.cfg`)
-- Status entry explaining the prototype stage
-- Built on CTRPluginFramework (compatible with Luma3DS plugin loader)
+- Detects and displays the running Title ID
+- Memory dump tool
+- Set a RAM base address (for relative addressing)
+- Pattern scanner (searches a process range for a hex byte pattern)
+- Arm a demo watch: when a chosen address contains a chosen value, shows an on-screen "Achievement unlocked" notification
+- Loads username/password from `sd:/_nds/ra_vc.cfg`
+- Status screen
 
-## Installation (once built)
+## Installation
 
-1. Build the `.3gx` (see below).
-2. Place the resulting plugin as:
-   - `sd:/luma/plugins/<TITLEID>/plugin.3gx` for a specific VC title, or
-   - `sd:/luma/plugins/default.3gx` to load for all titles
-3. Launch a Virtual Console game. The plugin menu opens with Select (or the Luma default).
+1. Build the `.3gx` (see Building below).
+2. Place it as:
+   - `sd:/luma/plugins/<TITLEID>/plugin.3gx` for one title, or
+   - `sd:/luma/plugins/default.3gx` for all titles
+3. Launch a Virtual Console game and open the plugin menu (usually Select).
 
 ## Building
 
-Requires a standard 3DS homebrew toolchain:
+Requires the standard 3DS homebrew toolchain:
 
 1. Install [devkitPro](https://devkitpro.org/wiki/Getting_Started) (devkitARM + libctru).
-2. Install CTRPluginFramework / libctrpf (usually via pacman or from the [Blank Template](https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate)).
-3. Recommended: start from the [CTRPluginFramework-BlankTemplate](https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate), replace `Sources/main.cpp` with the one in this repo, update `CTRPluginFramework.plgInfo` if desired, then `make`.
-4. The output `.3gx` can be copied to the SD card as described above.
-
-This repo currently provides the core `main.cpp` plus supporting files. You will need the standard linker script (`3gx.ld` or `3ds.ld`), Makefile from the blank template, and the CTRPF library to produce a binary.
+2. Install CTRPluginFramework / libctrpf (from the [Blank Template](https://github.com/PabloMK7/CTRPluginFramework-BlankTemplate) or pacman).
+3. Start from the Blank Template, replace `Sources/main.cpp` with the one in this repo, then run `make`.
+4. Copy the resulting `.3gx` to the SD card.
 
 ## Configuration
 
-Create `sd:/_nds/ra_vc.cfg` (plain text):
+Create `sd:/_nds/ra_vc.cfg`:
 
 ```
 username=YourRAUsername
 password=YourRAPassword
 ```
 
-The prototype only checks that the file exists and can display its contents. Credentials are stored in plain text (same limitation as the DS-on-3DS fork until TLS or a better method is available).
+Credentials are stored in plain text (same limitation as the DS-on-3DS project until a better method is available).
 
-## Next steps toward full RetroAchievements
+## Using the research tools
 
-1. **Game identification** — Map Title ID (or hash the embedded ROM from RomFS) to a RetroAchievements Game ID.
-2. **Memory reader** — Locate the emulated system's RAM inside the VC process (pattern scan or fixed offsets per system). The Dump tool is the starting point for this research.
-3. **rcheevos integration** — Vendor or link the [rcheevos](https://github.com/RetroAchievements/rcheevos) library (as done in the DS-on-3DS project) and evaluate the set every frame.
-4. **Networking** — HTTP login, set fetch, and unlock submission using libctru (softcore first).
-5. **Overlay** — Use OSD or a custom overlay for unlock notifications.
-6. **Hardcore** — Will require server-side client recognition (same issue currently seen on the DS hardware client).
+1. Launch a VC title and open the plugin.
+2. Use **Dump Memory** and **Scan for Pattern** to locate the emulated system's RAM inside the process.
+3. Once you find a stable base, use **Set RAM Base**.
+4. Use **Arm Demo Watch** to monitor an address (absolute or relative to the base). When the value matches, you get a demo unlock notification.
 
-GBA Virtual Console (AGB_FIRM) is out of scope for this prototype because it runs in a special mode. Focus is on the emulated VC titles that load as normal 3DS processes.
+This is the practical way to reverse the memory layout of NES/GB/GBC Virtual Console processes, since public documentation of the exact RAM bases does not exist.
+
+## What is still needed for real RetroAchievements
+
+1. **Stable memory maps** per system (NES, GB, GBC) — discovered with the tools above.
+2. **Game identification** — Title ID map or ROM hash from RomFS to a RetroAchievements Game ID.
+3. **rcheevos integration** — Vendor the [rcheevos](https://github.com/RetroAchievements/rcheevos) library and provide a memory reader callback that uses `Process::Read` from the discovered base.
+4. **Networking** — HTTP login, set fetch, and unlock submission via libctru (softcore first).
+5. **Overlay** — Real unlock notifications (OSD is already usable).
+
+GBA Virtual Console (AGB_FIRM) runs in a special mode and is out of scope for this plugin approach.
 
 ## Related work
 
-- [Retroachievements-DS-on-3DS](https://github.com/BulbaTrainerYT/Retroachievements-DS-on-3DS) — Working hardware RA client for native DS games on 3DS (excellent reference for rcheevos, networking, and overlay patterns).
-- CTRPluginFramework and Luma3DS plugin system.
+- [Retroachievements-DS-on-3DS](https://github.com/BulbaTrainerYT/Retroachievements-DS-on-3DS) — Working hardware RA client for native DS games. Excellent reference for rcheevos, networking, and overlay patterns.
+- CTRPluginFramework + Luma3DS plugin loader.
 
 ## License
 
-Prototype code is provided as-is for research and development. Intended for use with games you own.
+Provided as-is for research and development. Intended for use with games you own.
 
 Not affiliated with RetroAchievements or Nintendo.

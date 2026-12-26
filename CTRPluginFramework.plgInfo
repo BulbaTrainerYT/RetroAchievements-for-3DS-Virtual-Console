@@ -1,13 +1,14 @@
 Author: BulbaTrainerYT
 Version:
   Major: 0
-  Minor: 1
+  Minor: 2
   Revision: 0
 Targets: # 0 = all titles
-Title: RA VC Prototype
-Summary: RetroAchievements exploration plugin for 3DS Virtual Console
+Title: RA VC Research
+Summary: Memory research and demo unlock plugin for 3DS Virtual Console
 Description: |
-  Prototype plugin that detects Title ID, dumps memory, and checks for RA config.
+  Research build with memory scanner, configurable RAM base, pattern search,
+  and demo achievement unlock notifications.
   Foundation for full RetroAchievements support on emulated VC titles.
 MemorySize: 4MiB
 UsePrivateMemory: false
